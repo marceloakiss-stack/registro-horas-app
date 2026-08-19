@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Horas" />
+  <meta name="theme-color" content="#12181A" />
+  <title>Registro de Horas</title>
+  <!-- NUEVO: Enlace al manifiesto para que el celular la reconozca como app -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2312181A'/%3E%3Ctext x='50' y='63' font-size='46' text-anchor='middle' fill='%23E3A54B' font-family='monospace' font-weight='700'%3E%E2%8F%B1%3C/text%3E%3C/svg%3E" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+    :root {
+      --bg: #12181A;
+      --surface: #1B2325;
+      --surface-2: #232C2F;
+      --surface-3: #2B3538;
+      --line: #313B3E;
+      --amber: #E3A54B;
+      --amber-dim: #8A6A34;
+      --teal: #6FA8A0;
+      --text: #ECE8E0;
+      --text-muted: #8A9496;
+      --text-faint: #5C6668;
+      --danger: #C1573F;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+    }
+
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 18px 16px 110px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .punch {
+      background: linear-gradient(180deg, #1C2528, #171F21);
+      border-radius: var(--radius);
+      padding: 18px 18px 16px;
+      position: relative;
+      border: 1px solid var(--line);
+    }
+
+    .punch::before,
+    .punch::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      width: 16px;
+      height: 16px;
+      background: var(--bg);
+      border-radius: 50%;
+      border: 1px solid var(--line);
+    }
+
+    .punch::before {
+      left: 22px;
+    }
+
+    .punch::after {
+      right: 22px;
+    }
+
+    .eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: .14em;
+      color: var(--text-faint);
+      text-transform: uppercase;
+    }
+
+    .month-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .month-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 2px 0;
+      width: 100%;
+      border-bottom: 1px dashed transparent;
+    }
+
+    .month-label:focus {
+      outline: none;
+      border-bottom: 1px dashed var(--amber-dim);
+    }
+
+    .total-block {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .total-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 38px;
+      font-weight: 600;
+      color: var(--amber);
+      letter-spacing: .01em;
+      line-height: 1;
+    }
+
+    .total-num span {
+      font-size: 18px;
+      color: var(--text-muted);
+    }
+
+    .total-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-faint);
+      margin-top: 4px;
+    }
+
+    .total-deco {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--text-faint);
+      text-align: right;
+      line-height: 1.5;
+    }
+
+    .total-deco b {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .weeks {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .week {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .week-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 15px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .week-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chev {
+      width: 9px;
+      height: 9px;
+      border-right: 2px solid var(--text-muted);
+      border-bottom: 2px solid var(--text-muted);
+      transform: rotate(-45deg);
+      transition: transform .18s ease;
+      margin-top: -2px;
+    }
+
+    .week.open .chev {
+      transform: rotate(45deg);
+      margin-top: 2px;
+    }
+
+    .week-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .week-total {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .week-body {
+      display: none;
+      border-top: 1px solid var(--line);
+    }
+
+    .week.open .week-body {
+      display: block;
+    }
+
+    .day {
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .day:last-child {
+      border-bottom: none;
+    }
+
+    .day-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .day-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      color: var(--text-muted);
+    }
+
+    .day-hours {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .day-hours.zero {
+      color: var(--text-faint);
+    }
+
+    .shift-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .shift-row:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .shift-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      color: var(--text-faint);
+      width: 14px;
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    input[type="time"] {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      width: 100%;
+      min-width: 0;
+      color-scheme: dark;
+    }
+
+    input[type="time"]:focus {
+      outline: none;
+      border-color: var(--amber-dim);
+    }
+
+    .arrow {
+      color: var(--text-faint);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .add-shift {
+      background: none;
+      border: 1px dashed var(--line);
+      color: var(--text-faint);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    .add-shift:active {
+      background: var(--surface-3);
+    }
+
+    .remove-shift {
+      background: none;
+      border: none;
+      color: var(--text-faint);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .bottombar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(180deg, rgba(18, 24, 26, 0), var(--bg) 22%);
+      padding: 22px 16px calc(16px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+    }
+
+    .bottombar-inner {
+      max-width: 460px;
+      width: 100%;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 13px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .btn-ghost:active {
+      background: var(--surface-3);
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      color: #241A08;
+      border-color: var(--amber);
+    }
+
+    .btn-primary:active {
+      background: #cf9640;
+    }
+
+    .backup-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .backup-link:active {
+      background: var(--surface-3);
+    }
+
+    .big-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 18px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      text-align: left;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .big-btn:last-child {
+      margin-bottom: 0;
+    }
+
+    .big-btn-icon {
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .big-btn-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .big-btn-sub {
+      font-weight: 400;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .big-btn-export {
+      background: var(--amber);
+      color: #241A08;
+      border-color: var(--amber);
+    }
+
+    .big-btn-export .big-btn-sub {
+      color: #4a3714;
+    }
+
+    .big-btn-import {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 13, 14, .72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      backdrop-filter: blur(2px);
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .sheet {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px 18px 0 0;
+      width: 100%;
+      max-width: 460px;
+      padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+      max-height: 80vh;
+      overflow-y: auto;
+      animation: rise .2s ease;
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(16px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .sheet-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .sheet-sub {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin: 0 0 16px;
+      line-height: 1.5;
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .hist-item {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 9px;
+      cursor: pointer;
+    }
+
+    .hist-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hist-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 14.5px;
+    }
+
+    .hist-total {
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--amber);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .hist-date {
+      font-size: 10.5px;
+      color: var(--text-faint);
+      margin-top: 2px;
+    }
+
+    .hist-detail {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .hist-item.open .hist-detail {
+      display: block;
+    }
+
+    .hist-week {
+      font-size: 11px;
+      color: var(--text-faint);
+      margin-top: 8px;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .hist-day-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 2px 0;
+      color: var(--text-muted);
+    }
+
+    .hist-day-row b {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .hist-day-row span {
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--text-faint);
+      font-size: 13px;
+      padding: 30px 10px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px 10px;
+      color: var(--text-faint);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-3);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root" class="app">
+    <div class="loading">Cargando registro…</div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DAY_NAMES = ["LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO", "DOMINGO"];
+    const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    const STORAGE_KEY = "timesheet_v1";
+
+    function emptyDay() { return { shifts: [{ in: "", out: "" }] }; }
+    function emptyWeek() { return Array.from({ length: 7 }, emptyDay); }
+    function emptyMonth(label) { return { label, weeks: [emptyWeek(), emptyWeek(), emptyWeek(), emptyWeek()] }; }
+    function defaultLabel() {
+      const d = new Date();
+      return MONTHS[d.getMonth()] + " " + d.getFullYear();
+    }
+    function nextLabel(label) {
+      const parts = (label || "").trim().split(" ");
+      const idx = MONTHS.findIndex(m => m.toLowerCase() === (parts[0] || "").toLowerCase());
+      const year = parseInt(parts[1], 10);
+      if (idx === -1 || isNaN(year)) return defaultLabel();
+      const ni = (idx + 1) % 12;
+      const ny = idx === 11 ? year + 1 : year;
+      return MONTHS[ni] + " " + ny;
+    }
+
+    let state = { current: emptyMonth(defaultLabel()), history: [] };
+    let openWeeks = [true, false, false, false];
+    let historyOpen = {};
+    let saving = false;
+
+    function toMinutes(t) {
+      if (!t) return null;
+      const [h, m] = t.split(":").map(Number);
+      return h * 60 + m;
+    }
+    function shiftMinutes(s) {
+      const a = toMinutes(s.in), b = toMinutes(s.out);
+      if (a === null || b === null) return 0;
+      return ((b - a) % 1440 + 1440) % 1440;
+    }
+    function dayMinutes(day) {
+      return day.shifts.reduce((sum, s) => sum + shiftMinutes(s), 0);
+    }
+    function weekMinutes(week) {
+      return week.reduce((sum, d) => sum + dayMinutes(d), 0);
+    }
+    function monthMinutes(month) {
+      return month.weeks.reduce((sum, w) => sum + weekMinutes(w), 0);
+    }
+    function fmt(mins) {
+      const h = Math.floor(mins / 60), m = mins % 60;
+      return h + ":" + String(m).padStart(2, "0");
+    }
+    function fmtDecimal(mins) {
+      return (mins / 60).toFixed(2);
+    }
+
+    async function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.current) state = parsed;
+        }
+      } catch (e) {
+        // no existing data yet, or storage unavailable — keep defaults
+      }
+      render();
+    }
+
+    let saveTimer = null;
+    function persist() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast("No se pudo guardar en este dispositivo.");
+        }
+      }, 250);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function updateLabel(v) {
+      state.current.label = v;
+      persist();
+    }
+    function toggleWeek(i) {
+      openWeeks[i] = !openWeeks[i];
+      render();
+    }
+
+    function updateShift(wi, di, si, field, val) {
+      state.current.weeks[wi][di].shifts[si][field] = val;
+      persist();
+
+      const dMin = dayMinutes(state.current.weeks[wi][di]);
+      const wMin = weekMinutes(state.current.weeks[wi]);
+      const mMin = monthMinutes(state.current);
+
+      const dayEl = document.getElementById(`day-mins-${wi}-${di}`);
+      if (dayEl) {
+        dayEl.textContent = dMin > 0 ? fmt(dMin) : '—';
+        dayEl.className = `day-hours ${dMin === 0 ? 'zero' : ''}`;
+      }
+
+      const weekEl = document.getElementById(`week-mins-${wi}`);
+      if (weekEl) weekEl.textContent = fmt(wMin);
+
+      const monthEl = document.getElementById(`month-mins`);
+      if (monthEl) monthEl.innerHTML = `${fmt(mMin)}<span> h</span>`;
+
+      const monthDecEl = document.getElementById(`month-mins-dec`);
+      if (monthDecEl) monthDecEl.textContent = `${fmtDecimal(mMin)} h decimales`;
+    }
+
+    function addShift(wi, di) {
+      state.current.weeks[wi][di].shifts.push({ in: "", out: "" });
+      persist();
+      render();
+    }
+    function removeShift(wi, di, si) {
+      state.current.weeks[wi][di].shifts.splice(si, 1);
+      if (state.current.weeks[wi][di].shifts.length === 0) {
+        state.current.weeks[wi][di].shifts.push({ in: "", out: "" });
+      }
+      persist();
+      render();
+    }
+
+    function openCloseSheet() { document.getElementById("closeOverlay").classList.add("show"); }
+    function closeCloseSheet() { document.getElementById("closeOverlay").classList.remove("show"); }
+    function confirmCloseMonth() {
+      const total = monthMinutes(state.current);
+      state.history.unshift({
+        label: state.current.label,
+        weeks: state.current.weeks,
+        totalMinutes: total,
+        closedAt: new Date().toISOString()
+      });
+      state.current = emptyMonth(nextLabel(state.current.label));
+      openWeeks = [true, false, false, false];
+      persist();
+      closeCloseSheet();
+      render();
+      showToast("Mes cerrado y guardado en el histórico");
+    }
+
+    function openHistorySheet() { document.getElementById("historyOverlay").classList.add("show"); renderHistory(); }
+    function closeHistorySheet() { document.getElementById("historyOverlay").classList.remove("show"); }
+
+    function openBackupSheet() { document.getElementById("backupOverlay").classList.add("show"); }
+    function closeBackupSheet() { document.getElementById("backupOverlay").classList.remove("show"); }
+
+    function pad2(n) { return String(n).padStart(2, "0"); }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const d = new Date();
+      const filename = `copia-horas-${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}.json`;
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Copia guardada: " + filename);
+    }
+
+    function triggerImport() {
+      document.getElementById("importFileInput").click();
+    }
+
+    function handleImportFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        let parsed;
+        try {
+          parsed = JSON.parse(e.target.result);
+          if (!parsed || !parsed.current || !parsed.current.weeks) {
+            throw new Error("formato inválido");
+          }
+        } catch (err) {
+          showToast("Ese archivo no es una copia válida.");
+          input.value = "";
+          return;
+        }
+        pendingImport = parsed;
+        input.value = "";
+        document.getElementById("backupOverlay").classList.remove("show");
+        document.getElementById("importConfirmOverlay").classList.add("show");
+      };
+      reader.readAsText(file);
+    }
+
+    let pendingImport = null;
+    function cancelImport() {
+      pendingImport = null;
+      document.getElementById("importConfirmOverlay").classList.remove("show");
+    }
+    function confirmImport() {
+      if (pendingImport) {
+        state = pendingImport;
+        if (!Array.isArray(state.history)) state.history = [];
+        openWeeks = [true, false, false, false];
+        persist();
+        render();
+        showToast("Copia restaurada correctamente");
+      }
+      pendingImport = null;
+      document.getElementById("importConfirmOverlay").classList.remove("show");
+    }
+    function toggleHistItem(i) {
+      historyOpen[i] = !historyOpen[i];
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const el = document.getElementById("historyList");
+      if (state.history.length === 0) {
+        el.innerHTML = '<div class="empty">Todavía no hay meses cerrados.<br>Cuando cierres uno, aparecerá aquí.</div>';
+        return;
+      }
+      el.innerHTML = state.history.map((m, i) => {
+        const d = new Date(m.closedAt);
+        const dateStr = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+        let detail = "";
+        if (historyOpen[i]) {
+          detail = '<div class="hist-detail">' + m.weeks.map((w, wi) => {
+            const rows = w.map((day, di) => {
+              const mins = dayMinutes(day);
+              return `<div class="hist-day-row"><b>${DAY_NAMES[di][0] + DAY_NAMES[di].slice(1).toLowerCase()}</b><span>${mins > 0 ? fmt(mins) : '—'}</span></div>`;
+            }).join("");
+            return `<div class="hist-week">Semana ${wi + 1} · ${fmt(weekMinutes(w))}</div>${rows}`;
+          }).join("") + '</div>';
+        }
+        return `<div class="hist-item ${historyOpen[i] ? 'open' : ''}" onclick="toggleHistItem(${i})">
+      <div class="hist-item-top">
+        <div><div class="hist-name">${m.label}</div><div class="hist-date">Cerrado el ${dateStr}</div></div>
+        <div class="hist-total">${fmt(m.totalMinutes)}</div>
+      </div>
+      ${detail}
+    </div>`;
+      }).join("");
+    }
+
+    function render() {
+      const root = document.getElementById("root");
+      const monthTotal = monthMinutes(state.current);
+
+      const weeksHtml = state.current.weeks.map((week, wi) => {
+        const wTotal = weekMinutes(week);
+        const daysHtml = week.map((day, di) => {
+          const dMin = dayMinutes(day);
+          const shiftsHtml = day.shifts.map((s, si) => {
+            const removeBtn = day.shifts.length > 1 ? `<button class="remove-shift" onclick="removeShift(${wi},${di},${si})">×</button>` : "";
+            const label = si === 0 ? "1" : "2";
+            return `<div class="shift-row">
+          <span class="shift-tag">T${label}</span>
+          <input type="time" value="${s.in}" onchange="updateShift(${wi},${di},${si},'in',this.value)" />
+          <span class="arrow">→</span>
+          <input type="time" value="${s.out}" onchange="updateShift(${wi},${di},${si},'out',this.value)" />
+          ${removeBtn}
+        </div>`;
+          }).join("");
+          const addBtn = day.shifts.length < 3 ? `<button class="add-shift" onclick="addShift(${wi},${di})">+ 2º turno</button>` : "";
+          return `<div class="day">
+        <div class="day-top">
+          <span class="day-name">${DAY_NAMES[di]}</span>
+          <span class="day-hours ${dMin === 0 ? 'zero' : ''}" id="day-mins-${wi}-${di}">${dMin > 0 ? fmt(dMin) : '—'}</span>
+        </div>
+        ${shiftsHtml}
+        ${addBtn}
+      </div>`;
+        }).join("");
+
+        return `<div class="week ${openWeeks[wi] ? 'open' : ''}">
+      <div class="week-head" onclick="toggleWeek(${wi})">
+        <div class="week-head-left"><span class="chev"></span><span class="week-title">Semana ${wi + 1}</span></div>
+        <span class="week-total" id="week-mins-${wi}">${fmt(wTotal)}</span>
+      </div>
+      <div class="week-body">${daysHtml}</div>
+    </div>`;
+      }).join("");
+
+      root.innerHTML = `
+    <div class="card">
+      <div class="punch">
+        <div class="eyebrow">Registro de horas</div>
+        <div class="month-row">
+          <input class="month-label" value="${state.current.label}" oninput="updateLabel(this.value)" />
+        </div>
+        <div class="total-block">
+          <div>
+            <div class="total-num" id="month-mins">${fmt(monthTotal)}<span> h</span></div>
+            <div class="total-sub" id="month-mins-dec">${fmtDecimal(monthTotal)} h decimales</div>
+          </div>
+          <div class="total-deco">4 SEMANAS<br/><b>${state.history.length}</b> meses en histórico</div>
+        </div>
+        <div class="backup-link" onclick="openBackupSheet()">🗂 Copia de seguridad</div>
+      </div>
+    </div>
+    <div class="weeks">${weeksHtml}</div>
+  `;
+    }
+
+    loadState();
+  </script>
+
+  <!-- Bottom action bar -->
+  <div class="bottombar">
+    <div class="bottombar-inner">
+      <button class="btn btn-ghost" onclick="openHistorySheet()">Histórico</button>
+      <button class="btn btn-primary" onclick="openCloseSheet()">Cerrar mes</button>
+    </div>
+  </div>
+
+  <!-- Close month confirm sheet -->
+  <div class="overlay" id="closeOverlay">
+    <div class="sheet">
+      <p class="sheet-title">¿Cerrar este mes?</p>
+      <p class="sheet-sub">Se guardará en el histórico con su total de horas, y empezarás un mes nuevo en blanco. Podrás
+        consultar este mes cuando quieras desde "Histórico".</p>
+      <div class="sheet-actions">
+        <button class="btn btn-ghost" onclick="closeCloseSheet()">Cancelar</button>
+        <button class="btn btn-primary" onclick="confirmCloseMonth()">Cerrar mes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History sheet -->
+  <div class="overlay" id="historyOverlay">
+    <div class="sheet">
+      <p class="sheet-title">Histórico</p>
+      <p class="sheet-sub">Meses cerrados anteriormente. Toca uno para ver el detalle por semana y día.</p>
+      <div id="historyList"></div>
+      <div class="sheet-actions">
+        <button class="btn btn-ghost" onclick="closeHistorySheet()" style="flex:none; width:100%;">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup sheet -->
+  <div class="overlay" id="backupOverlay">
+    <div class="sheet">
+      <p class="sheet-title">Copia de seguridad</p>
+      <p class="sheet-sub">Guarda un archivo con todos tus datos, o restaura uno que hayas guardado antes.</p>
+
+      <div class="big-btn big-btn-export" onclick="exportData()">
+        <span class="big-btn-icon">📤</span>
+        <span class="big-btn-text">Guardar copia
+          <span class="big-btn-sub">Descarga un archivo con todo lo registrado</span>
+        </span>
+      </div>
+      <div class="big-btn big-btn-import" onclick="triggerImport()">
+        <span class="big-btn-icon">📥</span>
+        <span class="big-btn-text">Restaurar copia
+          <span class="big-btn-sub">Recupera los datos desde un archivo guardado</span>
+        </span>
+      </div>
+      <input type="file" id="importFileInput" accept="application/json,.json" style="display:none"
+        onchange="handleImportFile(this)" />
+
+      <div class="sheet-actions">
+        <button class="btn btn-ghost" onclick="closeBackupSheet()" style="flex:none; width:100%;">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import confirm sheet -->
+  <div class="overlay" id="importConfirmOverlay">
+    <div class="sheet">
+      <p class="sheet-title">¿Restaurar esta copia?</p>
+      <p class="sheet-sub">Esto reemplazará todos los datos que tienes ahora en este teléfono (mes actual e histórico)
+        por los del archivo. Esta acción no se puede deshacer.</p>
+      <div class="sheet-actions">
+        <button class="btn btn-ghost" onclick="cancelImport()">Cancelar</button>
+        <button class="btn btn-primary" onclick="confirmImport()">Restaurar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUEVO: Script para activar el modo sin internet (Service Worker) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(registration => {
+            console.log('Service Worker registrado con éxito:', registration.scope);
+          })
+          .catch(error => {
+            console.log('Error al registrar el Service Worker:', error);
+          });
+      });
+    }
+  </script>
+</body>
+
+</html>
